@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const app = express();
 const port = 5000;
 const bcrypt=require("bcrypt");
-const User = require("./Models/user");
+const User = require("./Models/user.js");
 const nodemailer=require("nodemailer")
 const jwt = require("jsonwebtoken")
 const {uploadImage} = require("./multerconfig");
@@ -103,11 +103,11 @@ app.post("/login",async(req,res)=>{
 
 //route level middleware
 const check=((req,res,next)=>{
-    console.log("I amroute level middleware")
+    console.log("I am route level middleware")
     next();
 })
 
-//middleware=to check is user loged in or not
+//middleware=to check is user logedin or not
 const auth=(req,res,next)=>{
     const token=req.headers.authorization?.split(" ")[1];
     if(!token){
@@ -143,7 +143,7 @@ const rollcheck=(...roles)=>{
 
 app.get("/get_profile",auth,rollcheck("student"),async(req,res)=>{
     try{
-      const{id}=req.body;
+      const id = req.user.id;
        const result = await User.findById(id);
        return res.status(200).json(result);
     }
@@ -152,6 +152,7 @@ app.get("/get_profile",auth,rollcheck("student"),async(req,res)=>{
         return  res.status(401).json({message:"error occured",err})
     }
 })
+
 
 
 
@@ -179,16 +180,16 @@ app.patch("/update_profile/",auth,async(req,res)=>{
 
 
 //cloudinary;- api for  upload the profile picture 
-app.post("/upload_profile/:id", uploadImage.single("image"), async (req, res) => {
+app.post("/upload_profile",auth, uploadImage.single("image"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
-
+       const userId = req.user.id; 
     const imageUrl = req.file.path || req.file.url || "";
 
     const user = await User.findByIdAndUpdate(
-      req.params.id,
+      userId,
       { profilePic: imageUrl },
       { new: true }
     );
@@ -213,8 +214,8 @@ app.listen(port,()=>{
 
 //authentication- kya user hmare database me present h ya ni
 //authorization- jisko jo task dia h vo vhi perform kre ga
-//token-jwt.sign()-for generating token
-//1-header 2-payload 3-signature
+//token-jwt.sign()-for generating token-its stateless 
+// part of jwt=>1-header 2-payload 3-signature
 //request---->middleware---->resposnse
 //agar req aur response 
 //1-application level middleware=>vo middleware jinko hm hr ek request pe run krna chahte h

@@ -20,18 +20,20 @@ const schema=new mongoose.Schema({
     },
     age:{
         type:Number,
-        required:true,
+        //required:true,
         min:18
     },
     role:{
         type:String,
+        required:true,
         enum:["student","teacher","admin"],
-        default:"student"
+        
+       // default:"student"
     },
     address:{
         city:{
             type:String,
-            required:true
+           // required:true
         },
 
         pincode:Number
